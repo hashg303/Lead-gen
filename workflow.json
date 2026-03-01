@@ -1,0 +1,1826 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1zXMHCj-B6dsE8mCvI0oy74MXADGoAAqKyNnC_wJdEwU",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1779127664,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "abb24fbb-fc83-42d9-be3b-c5cad5315f7f",
+      "name": "Append Lead Rows",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        976,
+        304
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "id": "a720d9f5-7332-4982-898d-ec2d86a17834",
+      "name": "Daily Outreach Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -2512,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zXMHCj-B6dsE8mCvI0oy74MXADGoAAqKyNnC_wJdEwU",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1779127664,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "id": "824970f2-3516-4848-90a9-110638b291a8",
+      "name": "Read Qualified Leads Needing Outreach",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -2288,
+        960
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "id": "97c641d4-c323-48e9-97bd-f899d1f025c5",
+      "name": "Limit to 20 Emails Per Day",
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -1712,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert sales outreach specialist. Your task is to compose highly personalized cold outreach emails.\n\nBefore writing the email:\n1. Use the search_company_info tool to research the prospect's company\n2. Look for recent news, product launches, funding announcements, or notable achievements\n3. Find specific details that show you've done your homework\n\nWhen composing the email:\n- Reference specific, recent information you found about their company\n- Keep it concise (under 150 words)\n- Focus on how you can help solve a relevant challenge\n- Include a clear, low-friction call to action\n- Use a professional but conversational tone\n\nProspect details will be provided in the input."
+        }
+      },
+      "id": "48b6714c-7175-4cf7-8958-6540d78a39ae",
+      "name": "Compose Outreach Email (AI)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        -1504,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "gpt-4o-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "id": "fe57b11f-b7fd-4eea-b802-4e37a8a8a730",
+      "name": "OpenAI Chat Model (Email Writer)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -1584,
+        1152
+      ],
+      "credentials": {
+        "openAiApi": {
+          "id": "",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n\t\"subject\": \"Personalized email subject line\",\n\t\"body\": \"Personalized email body content\"\n}"
+      },
+      "id": "4153e70e-037b-4f19-9fb2-571ca2760a1d",
+      "name": "Email Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -1280,
+        1168
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "draft",
+        "subject": "={{ $json.output.subject }}",
+        "message": "={{ $json.output.body }}",
+        "options": {}
+      },
+      "id": "7f79ee6a-fb90-4c0f-8077-c85e846211ae",
+      "name": "Create Draft Email",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        -1168,
+        960
+      ],
+      "webhookId": "56d6bb36-9dc6-4a6b-b6e4-f0e0d8b56e95",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1zXMHCj-B6dsE8mCvI0oy74MXADGoAAqKyNnC_wJdEwU",
+          "mode": "list",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1779127664,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2254197d-0e9c-46e7-9559-f5a2926c36dd",
+      "name": "Update Outreach Status",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -480,
+        960
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "formTitle": "Define Your Ideal Customer Profile (ICP)",
+        "formDescription": "Select your target company criteria to generate qualified leads",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Industries",
+              "fieldType": "checkbox",
+              "fieldName": "industries",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Technology, Information and Internet"
+                  },
+                  {
+                    "option": "Software Development"
+                  },
+                  {
+                    "option": "Marketing and Advertising"
+                  },
+                  {
+                    "option": "Financial Services"
+                  },
+                  {
+                    "option": "Healthcare"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Recent Activities",
+              "fieldType": "checkbox",
+              "fieldName": "recentActivities",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Funding events in past 12 months"
+                  },
+                  {
+                    "option": "Senior leadership changes in last 3 months"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Company Headcount",
+              "fieldType": "checkbox",
+              "fieldName": "companyHeadcount",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "1-10"
+                  },
+                  {
+                    "option": "11-50"
+                  },
+                  {
+                    "option": "51-200"
+                  },
+                  {
+                    "option": "201-500"
+                  },
+                  {
+                    "option": "501-1,000"
+                  },
+                  {
+                    "option": "1,001-5,000"
+                  },
+                  {
+                    "option": "5,001-10,000"
+                  },
+                  {
+                    "option": "10,001+"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Company Headquarters",
+              "fieldType": "checkbox",
+              "fieldName": "companyHeadquarters",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "San Francisco Bay Area"
+                  },
+                  {
+                    "option": "New York City Metropolitan Area"
+                  },
+                  {
+                    "option": "London, United Kingdom"
+                  },
+                  {
+                    "option": "United States"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Seniorities",
+              "fieldType": "checkbox",
+              "fieldName": "seniorities",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Owner / Partner"
+                  },
+                  {
+                    "option": "CXO"
+                  },
+                  {
+                    "option": "Vice President"
+                  },
+                  {
+                    "option": "Director"
+                  },
+                  {
+                    "option": "Experienced Manager"
+                  },
+                  {
+                    "option": "Entry Level Manager"
+                  },
+                  {
+                    "option": "Strategic"
+                  },
+                  {
+                    "option": "Senior"
+                  },
+                  {
+                    "option": "Entry Level"
+                  },
+                  {
+                    "option": "In Training"
+                  }
+                ]
+              }
+            }
+          ]
+        },
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "id": "484f907b-c905-4951-977b-468d2dabd348",
+      "name": "ICP Form Submitted",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.5,
+      "position": [
+        -2480,
+        432
+      ],
+      "webhookId": "2124f3d0-58c7-4deb-a572-259f762ba91f"
+    },
+    {
+      "parameters": {
+        "jsCode": "const body = items[0].json;\n\nconst industries = body.industries || [];\nconst recentActivities = body.recentActivities || [];\nconst companyHeadcount = body.companyHeadcount || [];\nconst companyHeadquarters = body.companyHeadquarters || [];\nconst seniorities = body.seniorities || [];\n\nconst filters = [];\n\n// Industry filter\nif (industries.length > 0) {\n  filters.push({\n    filter_type: 'industry',\n    operator: 'in',\n    values: industries,\n    range_value: null,\n  });\n}\n\n// Recent activities filter\nif (recentActivities.length > 0) {\n  filters.push({\n    filter_type: 'recent_activities',\n    operator: 'in',\n    values: recentActivities,\n    range_value: null,\n  });\n}\n\n// Company headcount filter\nif (companyHeadcount.length > 0) {\n  filters.push({\n    filter_type: 'company_headcount',\n    operator: 'in',\n    values: companyHeadcount,\n    range_value: null,\n  });\n}\n\n// Company headquarters filter\nif (companyHeadquarters.length > 0) {\n  filters.push({\n    filter_type: 'company_headquarters',\n    operator: 'in',\n    values: companyHeadquarters,\n    range_value: null,\n  });\n}\n\n// Return filters and seniorities as arrays\nreturn [\n  {\n    json: {\n      filters,\n      seniorities,\n    },\n  },\n];\n"
+      },
+      "id": "03cc6fed-6d0c-48ae-af3c-652070561474",
+      "name": "Build Company Filters",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2256,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.total_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7cae6ec9-0b65-4be6-868b-89c7831009f3",
+      "name": "Has Companies?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1808,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "people",
+        "options": {}
+      },
+      "id": "5c14b4ef-1ab4-47a0-98a7-8126349b2d13",
+      "name": "Split People Array",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        352
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "message",
+              "value": "No companies found matching your ICP criteria",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "totalCount",
+              "value": "={{ $json.total_count }}",
+              "type": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "f219b30f-f541-4cd5-b642-485d981c1377",
+      "name": "No Companies Found",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -1584,
+        528
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.total_count }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gt"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "a98a2d00-3984-4330-b11d-2d81c556cf95",
+      "name": "Has People Found?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -1088,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const person = $input.item.json;\nconst position = person.position || {};\n\nreturn {\n  json: {\n    \"Full Name\": person.full_name || '',\n    Email: null,\n    \"Linkedin URL\": person.person_profile_url || '',\n    \"Job Title\": position.title || person.headline || '',\n    \"Company Name\": position.company_name || '',\n    \"Company Domain\": position.company_domain || '',\n    \"Company Industry\": person.industry || '',\n    companySize: person.employee_count_range || '',\n    companyDescription: person.description || '',\n    companyLinkedIn: person.profile_url || '',\n    location: person.location || '',\n  }\n};"
+      },
+      "id": "717b6c70-8ef8-4f6b-880f-bf5611a9b1fa",
+      "name": "Transform Prospect Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -176,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Company Name",
+              "value": "={{ $('Split Companies Array').item.json.company_name }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "Company Domain",
+              "value": "={{ $('Split Companies Array').item.json.company_domain }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Linkedin URL",
+              "value": "={{ $('Split Companies Array').item.json.profile_url }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "Industry",
+              "value": "={{ $('Split Companies Array').item.json.industry }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "Employee Count",
+              "value": "={{ $('Split Companies Array').item.json.employee_count_range }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "Description",
+              "value": "={{ $('Split Companies Array').item.json.description }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "reason",
+              "value": "No people found matching criteria",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0d360679-4efc-4838-b113-28f5c6d324a9",
+      "name": "Prepare Company for Fallback Sheet",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -848,
+        560
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 2135461213,
+          "mode": "list",
+          "cachedResultName": "Companies",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Domain",
+              "displayName": "Company Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Industry",
+              "displayName": "Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Employee Count",
+              "displayName": "Employee Count",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Description",
+              "displayName": "Description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "reason",
+              "displayName": "reason",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "2eb47bb3-e7ee-43ba-8431-21836a7e39a8",
+      "name": "Append to Companies Without People Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -576,
+        560
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "companies",
+        "options": {}
+      },
+      "id": "8b4e02d4-b856-4acc-b349-5e491a1c163f",
+      "name": "Split Companies Array",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -1584,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1779127664,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": ""
+        },
+        "options": {}
+      },
+      "id": "8cc00548-fed7-4fe6-86bf-e90b5ca8c630",
+      "name": "Read Existing Leads",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        80,
+        448
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": ""
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "linkedinUrl",
+              "field2": "linkedinUrl"
+            }
+          ]
+        },
+        "options": {
+          "disableDotNotation": false
+        }
+      },
+      "id": "742f5d8e-cb32-4bb7-bded-2a14bb9dfba5",
+      "name": "Filter Out Existing Leads",
+      "type": "n8n-nodes-base.compareDatasets",
+      "typeVersion": 2.3,
+      "position": [
+        704,
+        272
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "advanced": true,
+        "mergeByFields": {
+          "values": [
+            {
+              "field1": "company_domain",
+              "field2": "position.company_domain"
+            },
+            {
+              "field1": "company_id",
+              "field2": "position.company_id"
+            }
+          ]
+        },
+        "joinMode": "enrichInput2",
+        "options": {}
+      },
+      "id": "c4a8a0e2-22b0-449b-9103-dcf59f5f15da",
+      "name": "Merge Company and People Data",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3.2,
+      "position": [
+        -352,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.limadata.com/api/v1/find/email_work_linkedin",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"linkedin_url\": $json[\"Linkedin URL\"] } }}",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          },
+          "response": {
+            "response": {
+              "neverError": true
+            }
+          }
+        }
+      },
+      "id": "b68b92c0-7229-4264-92b4-c8d6aafee76b",
+      "name": "Enrich Email from LinkedIn",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        16,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Full Name",
+              "value": "={{ $('Transform Prospect Data').item.json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "Email",
+              "value": "={{ $('Enrich Email from LinkedIn').item.json.email }}",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Linkedin URL",
+              "value": "={{ $('Transform Prospect Data').item.json['Linkedin URL'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "Job Title",
+              "value": "={{ $('Transform Prospect Data').item.json['Job Title'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "Company Name",
+              "value": "={{ $('Transform Prospect Data').item.json['Company Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "Company Domain",
+              "value": "={{ $('Transform Prospect Data').item.json['Company Domain'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "Company Industry",
+              "value": "={{ $('Transform Prospect Data').item.json['Company Industry'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "companySize",
+              "value": "={{ $('Transform Prospect Data').item.json.companySize }}",
+              "type": "string"
+            },
+            {
+              "id": "id-9",
+              "name": "companyDescription",
+              "value": "={{ $('Transform Prospect Data').item.json.companyDescription }}",
+              "type": "string"
+            },
+            {
+              "id": "id-10",
+              "name": "companyLinkedIn",
+              "value": "={{ $('Transform Prospect Data').item.json.companyLinkedIn }}",
+              "type": "string"
+            },
+            {
+              "id": "id-11",
+              "name": "location",
+              "value": "={{ $('Transform Prospect Data').item.json.location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a82c0c18-4ae6-4a6a-8130-d0e543f52287",
+      "name": "Merge Email with Prospect Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        112
+      ]
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "const person = $input.item.json;\n\nreturn {\n  json: {\n    ...person,\n    person_profile_url: person.profile_url, // keep copy of /in/... URL\n  },\n};\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        320
+      ],
+      "id": "8947ee5f-7417-4ba6-a6af-f535b2afdc80",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.email }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "7fbd0650-e7ba-42a2-bb0c-5106e97f4af2",
+      "name": "Check Email Found",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        192,
+        256
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Full Name",
+              "value": "={{ $('Transform Prospect Data').item.json['Full Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "Email",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "id-3",
+              "name": "Linkedin URL",
+              "value": "={{ $('Transform Prospect Data').item.json['Linkedin URL'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-4",
+              "name": "Job Title",
+              "value": "={{ $('Transform Prospect Data').item.json['Job Title'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-5",
+              "name": "Company Name",
+              "value": "={{ $('Transform Prospect Data').item.json['Company Name'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-6",
+              "name": "Company Domain",
+              "value": "={{ $('Transform Prospect Data').item.json['Company Domain'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-7",
+              "name": "Company Industry",
+              "value": "={{ $('Transform Prospect Data').item.json['Company Industry'] }}",
+              "type": "string"
+            },
+            {
+              "id": "id-8",
+              "name": "companySize",
+              "value": "={{ $('Transform Prospect Data').item.json.companySize }}",
+              "type": "string"
+            },
+            {
+              "id": "id-9",
+              "name": "companyDescription",
+              "value": "={{ $('Transform Prospect Data').item.json.companyDescription }}",
+              "type": "string"
+            },
+            {
+              "id": "id-10",
+              "name": "companyLinkedIn",
+              "value": "={{ $('Transform Prospect Data').item.json.companyLinkedIn }}",
+              "type": "string"
+            },
+            {
+              "id": "id-11",
+              "name": "location",
+              "value": "={{ $('Transform Prospect Data').item.json.location }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "ff37a52d-1864-4bf6-a9b0-593857de2e61",
+      "name": "Prepare Lead Without Email",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        400,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json.Email }}",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "b80406cf-e4d3-455a-b6d6-ed9094d6bc49",
+      "name": "Filter Leads With Email",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -1904,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "id-1",
+              "leftValue": "={{ $json['Outreach Status'] }}",
+              "operator": {
+                "type": "string",
+                "operation": "empty"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "id": "04de7ccf-6b7e-4b1d-95cf-798a5c948a9e",
+      "name": "Skip Already Contacted Leads",
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -2096,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "id-1",
+              "name": "Outreach Date",
+              "value": "={{ $now.toISO() }}",
+              "type": "string"
+            },
+            {
+              "id": "id-2",
+              "name": "Outreach Status",
+              "value": "Draft Created",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "c3d8d5e4-6a12-4abf-8c30-e9e59989ddb5",
+      "name": "Prepare Outreach Date",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -912,
+        960
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1779127664,
+          "mode": "list",
+          "cachedResultName": "Leads",
+          "cachedResultUrl": ""
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Email": "={{ $('Limit to 20 Emails Per Day').item.json.Email }}",
+            "Outreach Status": "={{ $json[\"Outreach Status\"] }}",
+            "Outreach Date": "={{ $json[\"Outreach Date\"] }}"
+          },
+          "matchingColumns": [
+            "Email"
+          ],
+          "schema": [
+            {
+              "id": "Full Name",
+              "displayName": "Full Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Email",
+              "displayName": "Email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Linkedin URL",
+              "displayName": "Linkedin URL",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Job Title",
+              "displayName": "Job Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Name",
+              "displayName": "Company Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Domain",
+              "displayName": "Company Domain",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Company Industry",
+              "displayName": "Company Industry",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companySize",
+              "displayName": "companySize",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyDescription",
+              "displayName": "companyDescription",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "companyLinkedIn",
+              "displayName": "companyLinkedIn",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "location",
+              "displayName": "location",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Outreach Status",
+              "displayName": "Outreach Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Outreach Date",
+              "displayName": "Outreach Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "118882de-100d-4540-a59d-3da6abf86c7a",
+      "name": "Update Outreach Date",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -704,
+        960
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.limadata.com/api/v2/prospect/live/companies/filter",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { \"filters\": $json.filters, \"page\": 1 } }}",
+        "options": {}
+      },
+      "id": "143a1742-edeb-4b4c-8325-ce2bff08b2c0",
+      "name": "Prospect Companies",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -2032,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.limadata.com/api/v2/prospect/live/people/employees",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"url\": \"{{$json.profile_url}}\",\n\"seniorities\":{{ $('Build Company Filters').item.json.seniorities.toJsonString() }},\n\"page\": 1\n} ",
+        "options": {
+          "batching": {
+            "batch": {
+              "batchSize": 1
+            }
+          }
+        }
+      },
+      "id": "55ba4608-5824-454b-8e77-3521de5c252e",
+      "name": "Prospect People by Company",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -1248,
+        432
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Lead Gen\n-  Finds ideal companies and people, enriches them\n\n- It discover companies that match my ICP,\n\n- Pulls key decision‑makers at those companies and combines person + company data into one lead record. \n\n- It de‑duplicates against my existing sheet so only net‑new leads are kept, enriches them with work emails  and writes everything into a Google Sheet.",
+        "height": 384,
+        "width": 432
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2992,
+        288
+      ],
+      "id": "47e71805-a3ae-4fab-9079-ac4506b55f08",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Daily Outreach ￼\n\n- Picks qualified leads from my sheet who haven’t been contacted yet and have an email\n\n- Limits outreach to a small daily batch (e.g. 20 leads per day)\n\n- Uses AI to generate personalized outreach emails for each lead based on their profile and company context\n\n- Creates email drafts and updates outreach date and status back in the Google Sheet",
+        "height": 448,
+        "width": 416,
+        "color": 2
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -2992,
+        816
+      ],
+      "id": "8d274798-dc01-4a7e-82d6-78d953f557b4",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "maxItems": 5
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        336
+      ],
+      "id": "18a4406f-a6f2-4a7f-99cd-18bc33249982",
+      "name": "Limit"
+    }
+  ],
+  "connections": {
+    "Daily Outreach Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read Qualified Leads Needing Outreach",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Qualified Leads Needing Outreach": {
+      "main": [
+        [
+          {
+            "node": "Skip Already Contacted Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit to 20 Emails Per Day": {
+      "main": [
+        [
+          {
+            "node": "Compose Outreach Email (AI)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Compose Outreach Email (AI)": {
+      "main": [
+        [
+          {
+            "node": "Create Draft Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model (Email Writer)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Compose Outreach Email (AI)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Email Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Compose Outreach Email (AI)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Draft Email": {
+      "main": [
+        [
+          {
+            "node": "Prepare Outreach Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Outreach Status": {
+      "main": [
+        []
+      ]
+    },
+    "ICP Form Submitted": {
+      "main": [
+        [
+          {
+            "node": "Build Company Filters",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Read Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build Company Filters": {
+      "main": [
+        [
+          {
+            "node": "Prospect Companies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has Companies?": {
+      "main": [
+        [
+          {
+            "node": "Split Companies Array",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "No Companies Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split People Array": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Has People Found?": {
+      "main": [
+        [
+          {
+            "node": "Split People Array",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Company for Fallback Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Transform Prospect Data": {
+      "main": [
+        [
+          {
+            "node": "Enrich Email from LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Company for Fallback Sheet": {
+      "main": [
+        [
+          {
+            "node": "Append to Companies Without People Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Companies Array": {
+      "main": [
+        [
+          {
+            "node": "Merge Company and People Data",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prospect People by Company",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Existing Leads": {
+      "main": [
+        [
+          {
+            "node": "Filter Out Existing Leads",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Filter Out Existing Leads": {
+      "main": [
+        [
+          {
+            "node": "Append Lead Rows",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Company and People Data": {
+      "main": [
+        [
+          {
+            "node": "Transform Prospect Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Enrich Email from LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Check Email Found",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Email with Prospect Data": {
+      "main": [
+        [
+          {
+            "node": "Filter Out Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Merge Company and People Data",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Check Email Found": {
+      "main": [
+        [
+          {
+            "node": "Merge Email with Prospect Data",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prepare Lead Without Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Lead Without Email": {
+      "main": [
+        [
+          {
+            "node": "Filter Out Existing Leads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Leads With Email": {
+      "main": [
+        [
+          {
+            "node": "Limit to 20 Emails Per Day",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Skip Already Contacted Leads": {
+      "main": [
+        [
+          {
+            "node": "Filter Leads With Email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Outreach Date": {
+      "main": [
+        [
+          {
+            "node": "Update Outreach Date",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update Outreach Date": {
+      "main": [
+        [
+          {
+            "node": "Update Outreach Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prospect Companies": {
+      "main": [
+        [
+          {
+            "node": "Has Companies?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prospect People by Company": {
+      "main": [
+        [
+          {
+            "node": "Has People Found?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": ""
+  }
+}
